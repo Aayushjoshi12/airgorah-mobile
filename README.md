@@ -3,6 +3,18 @@
 The same WiFi security auditing app as the Windows/Linux editions,
 for your phone. Kotlin, no third-party dependencies.
 
+## ⭐ The main feature: cracking
+
+The cracker (`WpaCrack.crackAll`) is the headline here, same as
+`wifi_crack.py` on Windows: give it a capture file and a wordlist
+and it finds **every network in the file by itself** and attacks
+each handshake/PMKID — wordlist plus rule mutations (Capitalize,
+UPPER, leet, `+123`, `+year`), or bruteforce. Copy
+`capture.pcap` + `wordlist.txt` into `/sdcard/airgorah/` and tap
+**"Crack capture file (all networks)"**.
+
+Scanning and root capture are the helper services that feed it.
+
 ## What works where
 
 | Feature | Any Android phone | Rooted + monitor hardware |
