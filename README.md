@@ -35,6 +35,11 @@ The APK lands in `app/build/outputs/apk/debug/`.
 
 ## Layout
 
-- `MainActivity.kt` — the screen (AP list, clients, capabilities, log)
+- `MainActivity.kt` — the screen (AP list, clients, capabilities, log, crack-file button)
 - `WifiScanner.kt` — scanning, own-network clients, root capture/deauth
-- `WpaCrack.kt` — WPA/WPA2-PSK PMK/PTK/MIC cracking core
+- `WpaCrack.kt` — WPA/WPA2-PSK PMK/PTK/MIC cracking core + whole-file `crackAll` (every network in a .pcap, same as `wifi_crack.py` on Windows)
+
+**Crack a capture on the phone:** copy a capture to
+`/sdcard/airgorah/capture.pcap` and a wordlist to
+`/sdcard/airgorah/wordlist.txt`, then tap
+"Crack capture file (all networks)".
