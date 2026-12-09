@@ -44,6 +44,9 @@ class MainActivity : Activity() {
         row.addView(btn("Clients (mine)") { doClients() })
         row.addView(btn("Capabilities") { doCaps() })
         root.addView(row)
+        val row2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        row2.addView(btn("Crack capture file (all networks)") { doCrackFile() })
+        root.addView(row2)
 
         apList = label("Access points will appear here.\nTap Scan.")
         apList.movementMethod = ScrollingMovementMethod()
@@ -93,6 +96,38 @@ class MainActivity : Activity() {
         else clients.joinToString("\n") { "${it.ip}  ${it.mac}  ${it.iface}" }
         runOnUiThread { apList.text = text }
         log("[*] ${clients.size} clients on your network")
+    }
+
+    /**
+     * Crack every network in /sdcard/airgorah/capture.pcap against
+     * /sdcard/airgorah/wordlist.txt — the same whole-file mode as
+     * wifi_crack.py on Windows. Copy those two files there first.
+     */
+    private fun doCrackFile() {
+        val pcap = File("/sdcard/airgorah/capture.pcap")
+        val words = File("/sdcard/airgorah/wordlist.txt")
+        if (!pcap.exists() || !words.exists()) {
+            log("[!] Need /sdcard/airgorah/capture.pcap and " +
+                "/sdcard/airgorah/wordlist.txt — copy them there first")
+            status.text = "Missing capture.pcap or wordlist.txt"
+            return
+        }
+        status.text = "Cracking…"
+        Thread {
+            try {
+                val found = WpaCrack.crackAll(pcap.path, words.path) { line ->
+                    log(line)
+                }
+                runOnUiThread {
+                    status.text = if (found.isEmpty())
+                        "Done — no password found in the list"
+                    else "Done — found ${found.size} password(s)"
+                }
+            } catch (e: Exception) {
+                log("[!] Crack failed: ${e.message}")
+                runOnUiThread { status.text = "Crack failed" }
+            }
+        }.start()
     }
 
     private fun doCaps() {
