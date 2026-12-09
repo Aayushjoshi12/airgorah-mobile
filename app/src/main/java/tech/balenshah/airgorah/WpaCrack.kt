@@ -207,12 +207,43 @@ object WpaCrack {
         return null
     }
 
+    private val SUFFIXES = listOf("", "1", "12", "123", "1234",
+        "12345", "123456", "!", "@", "#", "007", "69", "99") +
+        (1990..2026).map { it.toString() }
+
+    private fun leet(w: String): String {
+        val m = mapOf('a' to '4', 'e' to '3', 'i' to '1', 'o' to '0',
+            's' to '5', 't' to '7', 'A' to '4', 'E' to '3', 'I' to '1',
+            'O' to '0', 'S' to '5', 'T' to '7')
+        return w.map { m[it] ?: it }.joinToString("")
+    }
+
+    /** Rule variants of one wordlist word (same rules as the
+     *  Windows cracker): case changes, leet, digit/year suffixes. */
+    fun mutate(word: String, full: Boolean = true): List<String> {
+        val seen = LinkedHashSet<String>()
+        val bases = mutableListOf(word, word.lowercase(),
+            word.uppercase(),
+            word.replaceFirstChar { it.uppercase() }, leet(word))
+        for (base in bases) {
+            if (base.length in 8..63) seen.add(base)
+            if (full) for (suf in SUFFIXES.drop(1)) {
+                val cand = base + suf
+                if (cand.length in 8..63) seen.add(cand)
+            }
+        }
+        return seen.toList()
+    }
+
     /**
      * Crack every network in a capture file against a wordlist.
+     * With rules on (default), each word is also tried in its rule
+     * variants — same attacks as wifi_crack.py on Windows.
      * log receives progress lines. Returns BSSID -> password found.
      */
     fun crackAll(pcapPath: String, wordlistPath: String,
-                 log: (String) -> Unit): Map<String, String> {
+                 log: (String) -> Unit,
+                 rules: Boolean = true): Map<String, String> {
         val frames = readPcap(pcapPath)
         val networks = beaconSsids(frames)
         log("${networks.size} networks in the file")
@@ -227,13 +258,21 @@ object WpaCrack {
                 continue
             }
             log("$ssid: cracking…")
+            var hit: String? = null
             for (w in words) {
-                val word = w.trim()
-                if (word.length in 8..63 && checker(word)) {
-                    log("$ssid: PASSWORD FOUND: $word")
-                    found[bssidHex] = word
-                    break
+                val base = w.trim()
+                val candidates = if (rules) mutate(base) else listOf(base)
+                for (cand in candidates) {
+                    if (cand.length in 8..63 && checker(cand)) {
+                        hit = cand
+                        break
+                    }
                 }
+                if (hit != null) break
+            }
+            if (hit != null) {
+                log("$ssid: PASSWORD FOUND: $hit")
+                found[bssidHex] = hit
             }
         }
         return found
