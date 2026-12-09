@@ -1,0 +1,40 @@
+# Airgorah — Android edition
+
+The same WiFi security auditing app as the Windows/Linux editions,
+for your phone. Kotlin, no third-party dependencies.
+
+## What works where
+
+| Feature | Any Android phone | Rooted + monitor hardware |
+|---|---|---|
+| Scan nearby APs (SSID, BSSID, signal, channel, security) | ✅ `WifiManager` (needs location permission; Android throttles scans) | ✅ |
+| Clients on **your own** network | ✅ ARP table (`/proc/net/arp`, some builds restrict it) | ✅ |
+| Capture handshakes | ❌ | ✅ Nexmon-patched Broadcom chip, or USB adapter + NetHunter tools (tcpdump) |
+| Deauth (your own AP) | ❌ | ✅ aireplay-ng via root |
+| Crack password — wordlist **or bruteforce**, handshake **or PMKID** | ✅ `WpaCrack.kt` — same crypto as the desktop editions, verified there against the IEEE test vector | ✅ |
+| Change interface MAC (settings) | ❌ | ✅ root `ip link` |
+
+## Legal
+
+For testing networks **you own** only — the same notice as the
+original project. Attacking networks you do not own is illegal in
+almost all countries.
+
+## Build
+
+Open the folder in Android Studio (it will fetch Gradle + the
+Android Gradle plugin), or from the command line with the Android
+SDK installed:
+
+```
+gradle wrapper        # once, generates ./gradlew
+./gradlew assembleDebug
+```
+
+The APK lands in `app/build/outputs/apk/debug/`.
+
+## Layout
+
+- `MainActivity.kt` — the screen (AP list, clients, capabilities, log)
+- `WifiScanner.kt` — scanning, own-network clients, root capture/deauth
+- `WpaCrack.kt` — WPA/WPA2-PSK PMK/PTK/MIC cracking core
